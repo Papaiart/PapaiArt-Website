@@ -316,6 +316,76 @@ PRODUCTS = [
         'requirements': ['Windows 10 / 11, 64-bit', 'A graphics card from roughly the last decade, up-to-date drivers', 'No installer, no dependencies, no account, no internet connection'],
     },
     {
+        'id': 'juice-basic',
+        'name': 'JUICE BASIC',
+        'full': 'JUICE BASIC',
+        'itch': None,                      # not released yet: the page offers the demos and the Discord instead
+        'group': 'gamedev',
+        'color': '#ff9f1c', 'ink': '#1a0d00',
+        'hero': 'juice', 'shift': 0.2,
+        'spec': 'C99 // SOFTWARE 3D // WASM',   # the hero's KERNEL line (the other products use the default)
+        'kicker': 'Fantasy console',
+        'tagline': 'A 3D retro fantasy console with its own BASIC. Make the whole game inside it, then share it anywhere.',
+        'card': 'A 3D retro fantasy console: structured BASIC, and code, paint, model, level and music editors built in. Export to desktop and web.',
+        'lead': 'Write it in BASIC, paint it, model it, score it and play it, all inside one imaginary PS1-era games machine. Then export the game to Windows, Linux, macOS or the web with one command.',
+        'status': 'Coming soon',
+        'price': 'TBA', 'price_note': 'One-time purchase',
+        'platforms': 'Windows · Linux · macOS · Web',
+        'hero_shot': 'shot-01.webp',
+        'overview': [
+            'JUICE BASIC is a fantasy console: an imaginary 3D games machine from the PS1 and N64 era, with its own programming language and every tool built in. You write the code, paint the textures, model, build the levels and compose the music inside it, at the console\'s own resolution, and press one key to play.',
+            'The limits are part of the fun. The screen is 480 × 360 pixels, the virtual CPU has a fixed budget that is the same on every computer, and a cartridge is one file that holds the whole game. A game runs the same, frame for frame, on Windows, Linux, macOS and in the browser.',
+            'One price will cover the editor, the launcher and every export, with no DRM. The games you make are yours, and you can sell them. It is in development now; the demos below run in your browser on the real runtime.',
+        ],
+        'callout': ('The console', [
+            '480 × 360 pixels, full colour or a switchable palette mode',
+            'A fixed virtual CPU budget, the same on every machine',
+            'A virtual pad with two sticks, 1 to 4 players',
+            'Cartridges up to 256 MB, everything in one file',
+            'Built on PapaiArt\'s own C libraries for rendering, audio, physics and UI',
+        ]),
+        'features': [
+            ('Write it in BASIC', 'A modern, structured BASIC with no line numbers, compiled to bytecode for the console\'s own virtual machine.', [
+                'Types, classes, constants, arrays and several code files',
+                'Syntax highlighting, search and replace, jump to a function or an error',
+                'Help for the word under the cursor, without leaving the editor',
+                '<strong>Deterministic</strong> maths and random numbers: the same frame on every platform',
+            ], 'shot-03.webp'),
+            ('Draw and model it inside', 'A painter and a low-poly modeller that work together, at the console\'s resolution.', [
+                'Pencil, lines, fill, selection, palettes and mipmap preview',
+                'Paint straight onto a model in 3D, or on its texture under the UV wires',
+                'Low-poly modelling with extrude, bevel, knife, mirror and subdivide',
+                'Blender-style <strong>G / R / S</strong> with axis locks, a UV editor and an animation editor',
+            ], 'shot-04.webp'),
+            ('Score it', 'A chiptune synthesizer with a sound effect editor and a tracker.', [
+                'Waveforms, envelopes, pitch curves, vibrato, slides and arpeggios',
+                'Patterns, tracks, instruments and songs, played back in the editor',
+                'Short WAV samples next to the synthesizer',
+                'Sound placed in 3D, with distance, Doppler, occlusion and reverb',
+            ], 'shot-05.webp'),
+            ('Build 2D and 3D worlds', 'Sprites and tilemaps next to models, lights and physics, mixed as you like.', [
+                'Tilemaps with layers for 2D, and 3D scenes with models, lights and sound sources',
+                'Shadows, normal maps and particle effects',
+                'Rigid-body physics and a menu and HUD system, straight from BASIC',
+                'Import <strong>OBJ, TrenchBroom .map, IQM, WAV and PNG</strong>, converted to the console\'s limits',
+            ], 'shot-02.webp'),
+            ('Share it', 'A cartridge is one file; an export is a game anyone can run.', [
+                'Export to <strong>Windows, Linux, macOS and the web</strong> with one command',
+                'No royalties: sell the games you make wherever you like',
+                'A built-in console with LOAD, SAVE, RUN, EXPORT and IMPORT',
+                'A launcher for downloading and sharing games is planned',
+            ], 'shot-08.webp'),
+        ],
+        # playable on the page: (folder under software/juice-basic/, title, text, card picture)
+        'demos': [
+            ('giant-destroyer', 'Giant Destroyer', 'A five-minute city rampage as a giant baby, against tanks, helicopters and jets. Z smashes, X swats the sky.', 'shot-12.webp'),
+            ('swamp-frogs', 'Swamp Frogs', 'A sixty-second lily-pad duel: snap more flies than the other frog. Against the computer or a friend; the mouse aims too.', 'shot-02.webp'),
+            ('bolt-bots', 'Bolt Bots', 'Grab the sixteen golden bolts while the red bots give chase. A dashes into them.', 'shot-06.webp'),
+        ],
+        'videos': [],
+        'requirements': ['Windows, Linux and macOS', 'Exported games also run in the browser', 'No installer and no account needed to make games'],
+    },
+    {
         'id': 'animation-studio',
         'name': 'Animation Studio',
         'full': 'PapaiArt Animation Studio',
@@ -674,7 +744,8 @@ def build_home(posts):
     for gid, label in GROUPS:
         members = [p for p in PRODUCTS if p['group'] == gid]
         cards = ''.join(product_card(p, posts, r) for p in members)
-        groups += f'<div class="pa-group-title reveal"><h3>{e(label)}</h3></div><div class="pa-products" style="--cols:{len(members)}">{cards}</div>'
+        cols = len(members) if len(members) <= 4 else 3       # five or more cards wrap into rows of three
+        groups += f'<div class="pa-group-title reveal"><h3>{e(label)}</h3></div><div class="pa-products" style="--cols:{cols}">{cards}</div>'
 
     pipe_nodes = [
         ('level-editor', '01', 'Sketch the layout', 'Draw sectors in 2D, walk them in 3D. The fastest way from idea to playable space.', ['.pamap', 'Quake .map', 'EFPSE', 'WAD in']),
@@ -717,7 +788,7 @@ def build_home(posts):
             <a class="pa-btn pa-btn--primary pa-btn--lg" href="#software">Explore the software {ICONS['arrow']}</a>
             <a class="pa-btn pa-btn--ghost pa-btn--lg" href="devlog.html">{ICONS['log']} Read the devlog</a>
         </div>
-        <nav class="pa-dock" aria-label="Products">{dock}</nav>
+        <nav class="pa-dock" aria-label="Products" style="--n:{len(PRODUCTS)}">{dock}</nav>
         <div class="pa-stats">
             <div><b>{len(PRODUCTS)}</b><span>desktop tools</span></div>
             <div><b>{len(posts)}</b><span>devlog posts</span></div>
@@ -804,16 +875,25 @@ def build_product(p, posts):
     style = f'--p:{p["color"]};--p-ink:{p["ink"]}'
     url = f'{SITE}/software/{p["id"]}.html'
 
+    # playable demos start in the big screenshot window at the top (site.js); the buttons start the first one
+    demo_list = p.get('demos') or []
+    play_attr = f' data-play="{p["id"]}/{demo_list[0][0]}/" data-title="{e(demo_list[0][1])}"' if demo_list else ''
+    play_label = 'Play the demo' if len(demo_list) == 1 else 'Play the demos'
+
     chips = [f'<span class="pa-chip pa-chip--accent"><span class="dot"></span>{e(p["status"])}</span>']
     if ver:
         chips.append(f'<span class="pa-chip">v{e(ver)}</span>')
     chips.append(f'<span class="pa-chip">{e(p["platforms"])}</span>')
     chips.append(f'<span class="pa-chip">{e(p["price"])} · {e(p["price_note"])}</span>')
 
-    ctas = f'<a class="pa-btn pa-btn--primary pa-btn--lg" href="{p["itch"]}" target="_blank" rel="noopener">{ICONS["download"]} {"Download free" if p["price"] == "Free" else "Get it for " + e(p["price"])}</a>'
-    if p['videos']:
+    if p['itch']:
+        ctas = f'<a class="pa-btn pa-btn--primary pa-btn--lg" href="{p["itch"]}" target="_blank" rel="noopener">{ICONS["download"]} {"Download free" if p["price"] == "Free" else "Get it for " + e(p["price"])}</a>'
+    else:  # not released yet
+        ctas = (f'<a class="pa-btn pa-btn--primary pa-btn--lg" href="#play"{play_attr}>{ICONS["play-line"]} {play_label}</a>'
+                f'<a class="pa-btn pa-btn--ghost pa-btn--lg" href="{DISCORD}" target="_blank" rel="noopener">{ICONS["discord"]} Follow on Discord</a>')
+    if p['itch'] and p['videos']:
         ctas += f'<a class="pa-btn pa-btn--ghost pa-btn--lg" href="#video">{ICONS["play-line"]} Watch video</a>'
-    elif mine:
+    elif p['itch'] and mine:
         ctas += f'<a class="pa-btn pa-btn--ghost pa-btn--lg" href="#devlog">{ICONS["log"]} Devlog</a>'
 
     hud = '<div class="fps-hud" aria-hidden="true"><i></i><i></i><i></i><i></i><b>PLAY</b></div>' if p['hero'] == 'fps' else ''
@@ -821,7 +901,7 @@ def build_product(p, posts):
     win_cls = 'pa-window'
 
     facts = [('Status', p['status']), ('Latest version', f'v{ver}' if ver else '—'), ('Platform', p['platforms']), ('Price', f'{p["price"]}'),
-             ('Last update', fmt_date(mine[0]['date'], True) if mine else 'See itch.io')]
+             ('Last update', fmt_date(mine[0]['date'], True) if mine else 'See itch.io' if p['itch'] else 'In development')]
     facts_html = ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in facts)
 
     overview = ''.join(f'<p>{x}</p>' for x in p['overview'])
@@ -866,6 +946,22 @@ def build_product(p, posts):
     </div>
 </section>'''
 
+    demos = ''
+    if p.get('demos'):
+        # playable cartridges on the web runtime (software/<id>/<game>/), loaded only when clicked
+        items = ''.join(
+            f'<div><div class="pa-video pa-video--game" data-play="{p["id"]}/{gid}/" data-title="{e(title)}" style="background-image:url({shot(p["id"], img, r)})">'
+            f'<button aria-label="Play {e(title)}"><span>{ICONS["play"]}</span></button><span class="pa-video__label">▶ {e(title)}</span></div>'
+            f'<p class="pa-demo__text"><b>{e(title)}</b> {e(text)}</p></div>'
+            for gid, title, text, img in p['demos'])
+        demos = f'''<section class="pa-section pa-section--alt" id="play">
+    <div class="pa-wrap">
+        <div class="pa-head reveal"><span class="pa-eyebrow">Play in your browser</span><h2>{"Try the demo" if len(demo_list) == 1 else "Try the demos"}</h2>
+            <p>{"It runs" if len(demo_list) == 1 else "These run"} on the real {e(p['name'])} runtime, in the big window at the top of the page. Click {"it" if len(demo_list) == 1 else "a game"}, then play with the keyboard: the arrow keys or WASD move, Z and X are the A and B buttons, Enter is Start. A pad works too.</p></div>
+        <div class="pa-videos pa-demos reveal">{items}</div>
+    </div>
+</section>'''
+
     shots_dir = os.path.join(ROOT, 'assets', 'images', 'products', p['id'])
     shots = sorted(f for f in os.listdir(shots_dir) if f.startswith('shot-'))
     gallery = ''.join(f'<a href="{shot(p["id"], f, r)}" data-zoom="{shot(p["id"], f, r)}" data-group="gallery" class="reveal"><img src="{shot(p["id"], f, r)}" alt="{e(p["name"])} screenshot {i + 1}" loading="lazy" decoding="async"></a>'
@@ -892,18 +988,25 @@ def build_product(p, posts):
     support = ''
     if p.get('support'):
         support = f'<a class="pa-btn pa-btn--ghost" href="{PATREON}" target="_blank" rel="noopener">{ICONS["heart"]} Support on Patreon</a>'
+    if p['itch']:
+        cta_title = "Get " + e(p['name']) + " free" if p['price'] == 'Free' else "Get " + e(p['name'])
+        cta_actions = (f'<a class="pa-btn pa-btn--primary pa-btn--lg" href="{p["itch"]}" target="_blank" rel="noopener">{ICONS["download"]} {"Download on itch.io" if p["price"] == "Free" else e(p["price"]) + " on itch.io"}</a>'
+                       f'\n                <a class="pa-btn pa-btn--ghost" href="{DISCORD}" target="_blank" rel="noopener">{ICONS["discord"]} Ask on Discord</a>')
+    else:  # not released yet
+        cta_title = e(p['name']) + " is coming"
+        cta_actions = (f'<a class="pa-btn pa-btn--primary pa-btn--lg" href="{DISCORD}" target="_blank" rel="noopener">{ICONS["discord"]} Get the news on Discord</a>'
+                       f'\n                <a class="pa-btn pa-btn--ghost" href="#play"{play_attr}>{ICONS["play-line"]} {play_label}</a>')
     cta = f'''<section class="pa-section">
     <div class="pa-wrap">
         <div class="pa-cta reveal">
             <img class="pa-cta__icon" src="{icon_src(p['id'], r)}" alt="">
             <div>
-                <h2>{"Get " + e(p['name']) + " free" if p['price'] == 'Free' else "Get " + e(p['name'])}</h2>
+                <h2>{cta_title}</h2>
                 <p>{e(p['tagline'])}</p>
                 <div class="pa-cta__meta">{"".join(f"<span>{e(x)}</span>" for x in p['requirements'])}</div>
             </div>
             <div class="pa-cta__actions">
-                <a class="pa-btn pa-btn--primary pa-btn--lg" href="{p['itch']}" target="_blank" rel="noopener">{ICONS['download']} {"Download on itch.io" if p['price'] == 'Free' else e(p['price']) + " on itch.io"}</a>
-                <a class="pa-btn pa-btn--ghost" href="{DISCORD}" target="_blank" rel="noopener">{ICONS['discord']} Ask on Discord</a>
+                {cta_actions}
                 {support}
             </div>
         </div>
@@ -919,9 +1022,10 @@ def build_product(p, posts):
         'operatingSystem': p['platforms'].replace(' · ', ', '), 'description': p['lead'],
         'image': f'{SITE}/assets/images/products/{p["id"]}/{p["hero_shot"]}',
         'screenshot': [f'{SITE}/assets/images/products/{p["id"]}/{f}' for f in shots[:6]],
-        'offers': {'@type': 'Offer', 'price': re.sub(r'[^0-9.]', '', p['price']) or '0', 'priceCurrency': 'USD', 'url': p['itch']},
         'publisher': {'@type': 'Organization', 'name': 'Babhár Kft.', 'url': f'{SITE}/'},
     }
+    if p['itch']:
+        ld_app['offers'] = {'@type': 'Offer', 'price': re.sub(r'[^0-9.]', '', p['price']) or '0', 'priceCurrency': 'USD', 'url': p['itch']}
     if ver:
         ld_app['softwareVersion'] = ver
     ld_crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -936,7 +1040,7 @@ def build_product(p, posts):
 <body class="pa-dark" style="{style}">
 {nav(r, 'software')}
 
-<header class="{hero_cls}" data-hero="{p['hero']}" data-shift="{p['shift']}">
+<header class="{hero_cls}" data-hero="{p['hero']}" data-shift="{p['shift']}"{f' data-spec="{e(p["spec"])}"' if p.get('spec') else ''}>
     {hud}
     <div class="pa-wrap prod-hero__grid">
         <div>
@@ -950,12 +1054,14 @@ def build_product(p, posts):
 </header>
 
 <div class="pa-wrap prod-showcase">
-    <div class="{win_cls}">
+    <div class="{win_cls}" id="screen">
         <div class="pa-window__bar"><i></i><i></i><i></i><span>{e(p['full'])}</span></div>
         <img src="{shot(p['id'], p['hero_shot'], r)}" data-zoom="{shot(p['id'], p['hero_shot'], r)}" alt="{e(p['name'])} interface" fetchpriority="high">
     </div>
     <dl class="pa-facts reveal">{facts_html}</dl>
 </div>
+
+{demos}
 
 <section class="pa-section">
     <div class="pa-wrap pa-overview">
@@ -1160,7 +1266,7 @@ def build_about(posts):
         <div class="reveal">
             <span class="pa-eyebrow">The maker</span>
             <h2>Bence Pápai</h2>
-            <p style="font-size:1.1rem">Founder and lead engine developer. He started with PapaiArt Animation Studio after watching his university students struggle with heavyweight software. Since then, the lineup has grown into a family of game-development tools that hand work to each other, plus a pixel art editor with a Windows 98 soul.</p>
+            <p style="font-size:1.1rem">Technical artist with over 15 years in game and visual software development, working mostly in C++ and C#. He has worked on real-time rendering, shaders, procedural generation and physics for PC, mobile, web and VR/AR projects, including several published games.</p>
             <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
                 <a class="pa-btn pa-btn--ghost" href="{LINKEDIN}" target="_blank" rel="noopener">{ICONS['linkedin'].replace('<svg', '<svg fill="currentColor"')} LinkedIn</a>
                 <a class="pa-btn pa-btn--ghost" href="{ITCH}" target="_blank" rel="noopener">{ICONS['store']} itch.io</a>

@@ -477,6 +477,14 @@ body.pa-dark::before {
 .pa-videos .pa-video { border-radius: var(--pa-radius); }
 .pa-videos .pa-video button span { width: 58px; height: 58px; box-shadow: 0 0 0 8px color-mix(in srgb, var(--p) 25%, transparent); }
 .pa-videos .pa-video button span svg { width: 20px; height: 20px; }
+/* playable cartridges: the console's 480 x 360 screen, pixels kept sharp */
+.pa-video--game { aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.pa-demos { margin-top: 0; }
+.pa-window__game { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: calc(100vh - 140px); border: 0; background: #000; }
+.prod-showcase .pa-window.is-playing { transform: none; }
+.pa-video.is-playing { outline: 3px solid var(--p, #fff); outline-offset: 4px; }
+.pa-demos .pa-demo__text { margin: 24px 2px 0; color: var(--pa-muted, #9aa0ab); font-size: .95rem; }
+.pa-demos .pa-demo__text b { color: #fff; }
 
 /* ---------- gallery + lightbox ---------- */
 

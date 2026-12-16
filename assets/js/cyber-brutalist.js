@@ -151,7 +151,7 @@
                 specBar.setAttribute('aria-hidden', 'true');
                 specBar.innerHTML = `
                     <div class="cb-hero-specbar__specs">
-                        <span><b>KERNEL</b> C++ // VULKAN // GL</span>
+                        <span><b>KERNEL</b> ${document.querySelector('.pa-hero[data-spec]')?.dataset.spec || 'C++ // VULKAN // GL'}</span>
                         <span><b>STATUS</b> [NATIVE_OK // 0_DRM]</span>
                     </div>
                     <div class="cb-hero-specbar__code">

@@ -527,7 +527,7 @@ body.pa-dark ::selection {
     width: 100% !important;
     justify-content: stretch !important;
     display: grid !important;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
     gap: 0 !important;
     padding: 0 !important;
     background: var(--cb-bg) !important;

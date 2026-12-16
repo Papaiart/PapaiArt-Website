@@ -28,6 +28,40 @@ document.querySelectorAll('.pa-video[data-yt]').forEach((el) => {
     }, { once: true });
 });
 
+// ---------- playable cartridges ----------
+// A [data-play] card or button starts its game in the big screenshot window at the top of the product page
+// (#screen), in place of the picture, and scrolls up to it. The runtime loads only then.
+const gameScreen = document.getElementById('screen');
+if (gameScreen) {
+    document.querySelectorAll('[data-play]').forEach((el) => {
+        el.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            let f = gameScreen.querySelector('iframe.pa-window__game');
+            if (!f) {
+                f = document.createElement('iframe');
+                f.className = 'pa-window__game';
+                f.allow = 'autoplay; fullscreen; gamepad';
+                f.allowFullscreen = true;
+                const pic = gameScreen.querySelector(':scope > img');
+                if (pic) pic.replaceWith(f); else gameScreen.appendChild(f);
+                gameScreen.classList.add('is-playing');
+            }
+            const src = new URL(el.dataset.play, location.href).href;
+            if (f.src !== src) {
+                f.src = src;
+                f.title = el.dataset.title || 'Game';
+                f.addEventListener('load', () => f.focus({ preventScroll: true }), { once: true });
+            } else {
+                f.focus({ preventScroll: true });
+            }
+            document.querySelectorAll('.pa-video[data-play]').forEach((c) => c.classList.toggle('is-playing', c.dataset.play === el.dataset.play));
+            const top = gameScreen.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) - 16;
+            const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
+        });
+    });
+}
+
 // ---------- lightbox ----------
 const zoomables = [...document.querySelectorAll('[data-zoom]')];
 if (zoomables.length) {

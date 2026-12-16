@@ -205,6 +205,14 @@ const SCENES_3D = {
         }));
         add(px, 4.8, 5.6, -13, [0, 0.4]);
 
+        // JUICE BASIC: a glass cube with juice in it
+        const jb = new THREE.Group();
+        jb.add(edges(THREE, new THREE.BoxGeometry(1.2, 1.2, 1.2), 0xb57bff, 0.85));
+        const juice = edges(THREE, new THREE.BoxGeometry(1.0, 0.6, 1.0), 0xff9f1c, 0.85);
+        juice.position.y = -0.25;
+        jb.add(juice);
+        add(jb, 0.4, 6.2, -16, [0.15, 0.3]);
+
 
         const look = new THREE.Vector3();
         return {
@@ -691,6 +699,80 @@ const SCENES_3D = {
                 const yaw = t * 0.06 + pointer.x * 0.6;
                 camera.position.set(Math.sin(yaw) * 30, 15 - pointer.y * 5, Math.cos(yaw) * 30);
                 camera.lookAt(0, 1, 0);
+            },
+        };
+    },
+
+    // JUICE BASIC: the program icon as a low-resolution 3D scene, a glass cube of sloshing juice with a straw,
+    // over a grid floor, drawn at a fraction of the screen's resolution like the console's own 480 x 360.
+    juice({ THREE, renderer, pointer }) {
+        renderer.setPixelRatio(0.42);
+        renderer.domElement.style.imageRendering = 'pixelated';
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x0b0a10, 12, 30);
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+        scene.add(new THREE.HemisphereLight(0xffe7c2, 0x2a1840, 1.3));
+        const sun = new THREE.DirectionalLight(0xffd29a, 2.2);
+        sun.position.set(3, 6, 4);
+        scene.add(sun);
+
+        const rig = new THREE.Group();
+        scene.add(rig);
+
+        // the glass: faint purple faces and bright edges
+        const S = 2.4;
+        const glassGeo = new THREE.BoxGeometry(S, S, S);
+        rig.add(new THREE.Mesh(glassGeo, new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })));
+        rig.add(edges(THREE, glassGeo, 0xc89bff, 0.95));
+
+        // the juice: a box whose top follows a moving wave
+        const N = 14, W = S * 0.9, level = 0.15;
+        const juiceGeo = new THREE.BoxGeometry(W, 1, W, N, 1, N);
+        const jp = juiceGeo.attributes.position;
+        const top = [];
+        for (let i = 0; i < jp.count; i++) if (jp.getY(i) > 0) top.push(i);
+        juiceGeo.translate(0, 0.5, 0);
+        const juice = new THREE.Mesh(juiceGeo, new THREE.MeshStandardMaterial({ color: 0xff9f1c, emissive: 0x5a2200, roughness: 0.55, flatShading: true }));
+        juice.position.y = -S / 2 + 0.06;
+        rig.add(juice);
+        const floorY = -S / 2 + 0.06;
+
+        // the straw
+        const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0x4a2a00, flatShading: true }));
+        straw.position.set(0.35, 0.55, -0.2);
+        straw.rotation.set(0.25, 0, -0.42);
+        rig.add(straw);
+
+        // bubbles rising through the juice
+        const bubbles = [];
+        for (let k = 0; k < 10; k++) {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshBasicMaterial({ color: 0xffe0a8 }));
+            b.userData = { x: (Math.sin(k * 7.1) * 0.5) * W * 0.8, z: (Math.cos(k * 3.7) * 0.5) * W * 0.8, o: k / 10 };
+            rig.add(b);
+            bubbles.push(b);
+        }
+
+        const grid = new THREE.GridHelper(40, 40, 0x6b3fb0, 0x2a1d44);
+        grid.position.y = -S / 2 - 0.02;
+        scene.add(grid);
+
+        return {
+            scene, camera,
+            update(t) {
+                for (const i of top) {
+                    const x = jp.getX(i), z = jp.getZ(i);
+                    jp.setY(i, 1 + level + Math.sin(x * 2.2 + t * 2.1) * 0.12 + Math.cos(z * 2.6 - t * 1.7) * 0.09 + Math.sin(t * 0.9) * x * 0.08);
+                }
+                jp.needsUpdate = true;
+                juiceGeo.computeVertexNormals();
+                bubbles.forEach((b) => {
+                    const ph = (t * 0.25 + b.userData.o) % 1;
+                    b.position.set(b.userData.x, floorY + ph * (1 + level) * 0.95, b.userData.z);
+                });
+                rig.rotation.y = t * 0.35 + pointer.x * 0.8;
+                rig.position.y = Math.sin(t * 0.8) * 0.08;
+                camera.position.set(0, 2.6 - pointer.y * 1.2, 8.2);
+                camera.lookAt(0, 0, 0);
             },
         };
     },
