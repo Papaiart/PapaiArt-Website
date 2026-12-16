@@ -30,9 +30,32 @@ document.querySelectorAll('.pa-video[data-yt]').forEach((el) => {
 
 // ---------- playable cartridges ----------
 // A [data-play] card or button starts its game in the big screenshot window at the top of the product page
-// (#screen), in place of the picture, and scrolls up to it. The runtime loads only then.
+// (#screen), in place of the picture, and scrolls up to it. The runtime loads only then. The X in the
+// window's bar quits the game and puts the picture back.
 const gameScreen = document.getElementById('screen');
 if (gameScreen) {
+    const picture = gameScreen.querySelector(':scope > img');
+    const quitGame = () => {
+        const f = gameScreen.querySelector('iframe.pa-window__game');
+        if (f) {
+            if (picture) f.replaceWith(picture); else f.remove();
+        }
+        gameScreen.querySelector('.pa-window__close')?.remove();
+        gameScreen.classList.remove('is-playing');
+        document.querySelectorAll('.pa-video.is-playing').forEach((c) => c.classList.remove('is-playing'));
+    };
+    const addCloseButton = () => {
+        const bar = gameScreen.querySelector('.pa-window__bar');
+        if (!bar || bar.querySelector('.pa-window__close')) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pa-window__close';
+        b.title = 'Quit the game';
+        b.setAttribute('aria-label', 'Quit the game');
+        b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+        b.addEventListener('click', quitGame);
+        bar.appendChild(b);
+    };
     document.querySelectorAll('[data-play]').forEach((el) => {
         el.addEventListener('click', (ev) => {
             ev.preventDefault();
@@ -42,9 +65,9 @@ if (gameScreen) {
                 f.className = 'pa-window__game';
                 f.allow = 'autoplay; fullscreen; gamepad';
                 f.allowFullscreen = true;
-                const pic = gameScreen.querySelector(':scope > img');
-                if (pic) pic.replaceWith(f); else gameScreen.appendChild(f);
+                if (picture && picture.isConnected) picture.replaceWith(f); else gameScreen.appendChild(f);
                 gameScreen.classList.add('is-playing');
+                addCloseButton();
             }
             const src = new URL(el.dataset.play, location.href).href;
             if (f.src !== src) {
