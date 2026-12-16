@@ -576,7 +576,7 @@ def head(r, title, desc, canonical, image=None, three=False, extra='', og_type='
     <meta name="description" content="{e(desc)}">
     <meta name="author" content="Babhár Kft.">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="{accent or '#0a0b10'}">
+    <meta name="theme-color" content="{accent or '#050506'}">
     <meta name="color-scheme" content="dark">
     <link rel="canonical" href="{canonical}">
     <meta property="og:type" content="{og_type}">
@@ -594,14 +594,15 @@ def head(r, title, desc, canonical, image=None, three=False, extra='', og_type='
     <link rel="manifest" href="{r}site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{r}assets/css/site.css">{importmap}
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{r}assets/css/site.css">
+    <link rel="stylesheet" href="{r}assets/css/cyber-brutalist.css">{importmap}
 {extra}
 </head>'''
 
 
 def scripts(r, hero=False):
-    s = f'\n<script src="{r}assets/js/site.js" defer></script>\n<script src="{r}assets/js/topo.js" defer></script>'
+    s = f'\n<script src="{r}assets/js/site.js" defer></script>\n<script src="{r}assets/js/cyber-brutalist.js" defer></script>\n<script src="{r}assets/js/topo.js" defer></script>'
     if hero:
         s += f'\n<script type="module" src="{r}assets/js/heroes.js"></script>'
     return s + '\n</body>\n</html>\n'
@@ -761,11 +762,11 @@ def build_home(posts):
 
 <section class="pa-section pa-section--alt">
     <div class="pa-wrap pa-maker">
-        <div class="pa-maker__photo reveal"><img src="assets/images/creator_profil_picture.png" alt="Bence Pápai, founder and lead engine developer" width="220" height="220" loading="lazy"></div>
+        <div class="pa-maker__photo reveal"><img src="assets/images/creator_profil_picture.png" alt="Bence Pápai (PapaiArt), creator and engine developer" width="220" height="220" loading="lazy"></div>
         <div class="reveal">
             <span class="pa-eyebrow">Built from scratch</span>
             <h2>One developer, his own engines</h2>
-            <p style="font-size:1.1rem">PapaiArt is the software label of Bence Pápai and Babhár Kft. Every tool here runs on its own engine, written for real-time use. There are no heavyweight frameworks and no feature creep, just the features the job needs, built properly.</p>
+            <p style="font-size:1.1rem">PapaiArt is the artist name of Bence Pápai, and the software is published by Babhár Kft. Every tool here runs on its own engine, written for real-time use. There are no heavyweight frameworks and no feature creep, just the features the job needs, built properly.</p>
             <div class="pa-principles">
                 <div><b>Performance first</b><span>Instant startup, low memory, responsive on modest hardware.</span></div>
                 <div><b>Yours to keep</b><span>No accounts, no DRM launchers, no revenue share on what you make.</span></div>
@@ -1139,7 +1140,7 @@ def build_about(posts):
          'I built the canvas, but I can\'t wait to see the art: entirely new visual styles, true "2.5D" work where the line between hand-drawn and dynamic 3D blurs. The tools are ready; now it\'s up to the community\'s imagination.'),
     ]
     qa_html = ''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in qa)
-    page = head(r, 'About — PapaiArt', 'PapaiArt is the software label of Bence Pápai and Babhár Kft., a Hungarian IT and publishing company building independent creative tools.',
+    page = head(r, 'About — PapaiArt', 'PapaiArt is the artist name of Bence Pápai, creator of independent creative tools published by Babhár Kft.',
                 f'{SITE}/about.html', three=True)
     page += f'''
 <body class="pa-dark">
@@ -1149,7 +1150,7 @@ def build_about(posts):
     <div class="pa-wrap">
         <span class="pa-eyebrow">About</span>
         <h1>Independent tools,<br><span class="grad">built from scratch.</span></h1>
-        <p class="hub-hero__lead">PapaiArt is the software label of Babhár Kft., a Hungarian IT and publishing company, and its founder, engine developer Bence Pápai.</p>
+        <p class="hub-hero__lead">PapaiArt is the artist name of Bence Pápai, creator and engine developer of these independent creative tools. The software is published by Babhár Kft.</p>
     </div>
 </header>
 
