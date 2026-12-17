@@ -71,7 +71,9 @@ if (gameScreen) {
                 document.dispatchEvent(new Event('pa:game-start')); // the hero animation rests meanwhile
                 addCloseButton();
             }
-            const src = new URL(el.dataset.play, location.href).href;
+            const url = new URL(el.dataset.play, location.href);
+            if (new URLSearchParams(location.search).has('stats')) url.searchParams.set('stats', ''); // the player's frame meter
+            const src = url.href;
             if (f.src !== src) {
                 f.src = src;
                 f.title = el.dataset.title || 'Game';
