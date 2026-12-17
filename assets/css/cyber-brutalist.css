@@ -429,6 +429,12 @@ body.pa-dark ::selection {
     opacity: 0.72;
 }
 
+/* Preserve full vibrant purplish glass & orange liquid colors on JUICE BASIC hero */
+[data-hero="juice"] .pa-hero__canvas {
+    filter: contrast(108%) saturate(1.22) brightness(1.04);
+    opacity: 0.96;
+}
+
 .pa-hero::after {
     background:
         linear-gradient(90deg, rgba(5, 5, 6, 0.94) 0%, rgba(5, 5, 6, 0.65) 52%, rgba(5, 5, 6, 0.35) 100%),

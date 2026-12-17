@@ -703,57 +703,326 @@ const SCENES_3D = {
         };
     },
 
-    // JUICE BASIC: the program icon as a low-resolution 3D scene, a glass cube of sloshing juice with a straw,
-    // over a grid floor, drawn at a fraction of the screen's resolution like the console's own 480 x 360.
+    // JUICE BASIC: the program icon as a low-resolution 3D scene — a thick purplish glass cube
+    // of sloshing orange juice with a detailed striped bendy straw, over a grid floor.
     juice({ THREE, renderer, pointer }) {
-        renderer.setPixelRatio(0.42);
+        renderer.setPixelRatio(0.56);
         renderer.domElement.style.imageRendering = 'pixelated';
         const scene = new THREE.Scene();
-        scene.fog = new THREE.Fog(0x0b0a10, 12, 30);
+        scene.fog = new THREE.Fog(0x090710, 13, 32);
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-        scene.add(new THREE.HemisphereLight(0xffe7c2, 0x2a1840, 1.3));
-        const sun = new THREE.DirectionalLight(0xffd29a, 2.2);
-        sun.position.set(3, 6, 4);
+
+        scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a1466, 1.35));
+        const sun = new THREE.DirectionalLight(0xfff2dc, 2.5);
+        sun.position.set(4, 7, 5);
         scene.add(sun);
+        const rimLight = new THREE.DirectionalLight(0xd088ff, 2.2);
+        rimLight.position.set(-5, 3.5, -3);
+        scene.add(rimLight);
+        const backSpec = new THREE.DirectionalLight(0xffffff, 1.1);
+        backSpec.position.set(1.5, 5, -6);
+        scene.add(backSpec);
 
         const rig = new THREE.Group();
         scene.add(rig);
 
-        // the glass: faint purple faces and bright edges
-        const S = 2.4;
-        const glassGeo = new THREE.BoxGeometry(S, S, S);
-        rig.add(new THREE.Mesh(glassGeo, new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })));
-        rig.add(edges(THREE, glassGeo, 0xc89bff, 0.95));
+        // Helper for rounded-square Shape / Path
+        const roundedRect = (Target, half, r) => {
+            const p = new Target();
+            p.moveTo(-half + r, -half);
+            p.lineTo(half - r, -half);
+            p.quadraticCurveTo(half, -half, half, -half + r);
+            p.lineTo(half, half - r);
+            p.quadraticCurveTo(half, half, half - r, half);
+            p.lineTo(-half + r, half);
+            p.quadraticCurveTo(-half, half, -half, half - r);
+            p.lineTo(-half, -half + r);
+            p.quadraticCurveTo(-half, -half, -half + r, -half);
+            return p;
+        };
 
-        // the juice: a box whose top follows a moving wave
-        const N = 14, W = S * 0.9, level = 0.15;
-        const juiceGeo = new THREE.BoxGeometry(W, 1, W, N, 1, N);
+        // --- 1. Thick-walled purplish crystal glass tumbler ---
+        const S = 2.45;
+        const T = 0.15;      // glass wall thickness
+        const B = 0.18;      // solid glass bottom thickness
+        const halfOut = S / 2;
+        const halfIn = S / 2 - T;
+
+        const wallShape = roundedRect(THREE.Shape, halfOut, 0.16);
+        wallShape.holes.push(roundedRect(THREE.Path, halfIn, 0.08));
+        const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
+            depth: S - B,
+            bevelEnabled: true,
+            bevelThickness: 0.035,
+            bevelSize: 0.035,
+            bevelSegments: 2,
+            curveSegments: 6,
+        });
+        wallGeo.rotateX(-Math.PI / 2);
+        wallGeo.translate(0, -S / 2 + B, 0);
+
+        const baseShape = roundedRect(THREE.Shape, halfOut, 0.16);
+        const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+            depth: B,
+            bevelEnabled: true,
+            bevelThickness: 0.03,
+            bevelSize: 0.03,
+            bevelSegments: 2,
+            curveSegments: 6,
+        });
+        baseGeo.rotateX(-Math.PI / 2);
+        baseGeo.translate(0, -S / 2, 0);
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+            color: 0xc278ff,
+            emissive: 0x421275,
+            emissiveIntensity: 0.34,
+            roughness: 0.07,
+            metalness: 0.08,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05,
+            reflectivity: 1.0,
+            transparent: true,
+            opacity: 0.30,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+        const baseGlassMat = glassMat.clone();
+        baseGlassMat.opacity = 0.44;
+
+        const glassWalls = new THREE.Mesh(wallGeo, glassMat);
+        glassWalls.renderOrder = 3;
+        rig.add(glassWalls);
+
+        const glassBase = new THREE.Mesh(baseGeo, baseGlassMat);
+        glassBase.renderOrder = 2;
+        rig.add(glassBase);
+
+        // Crisp lavender-violet glass outlines & beveled rim highlights
+        const outerEdges = edges(THREE, new THREE.BoxGeometry(S + 0.05, S + 0.05, S + 0.05), 0xe6beff, 0.92);
+        outerEdges.renderOrder = 4;
+        rig.add(outerEdges);
+
+        const innerRimPts = roundedRect(THREE.Path, halfIn, 0.08).getPoints(24).map(p => new THREE.Vector3(p.x, S / 2 + 0.035, -p.y));
+        const innerRim = new THREE.LineLoop(
+            new THREE.BufferGeometry().setFromPoints(innerRimPts),
+            new THREE.LineBasicMaterial({ color: 0xf7e6ff, transparent: true, opacity: 0.85 })
+        );
+        innerRim.renderOrder = 4;
+        rig.add(innerRim);
+
+        // Glossy vertical reflection streaks on the glass faces
+        const sheenMat = new THREE.MeshBasicMaterial({
+            color: 0xf3d6ff,
+            transparent: true,
+            opacity: 0.14,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+        });
+        [
+            [halfOut + 0.04, 0, halfOut * 0.48, 0],
+            [-halfOut * 0.52, 0, halfOut + 0.04, Math.PI / 2],
+            [-halfOut - 0.04, 0, -halfOut * 0.48, 0],
+            [halfOut * 0.52, 0, -halfOut - 0.04, Math.PI / 2],
+        ].forEach(([x, y, z, ry]) => {
+            const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.18, S * 0.82), sheenMat);
+            streak.position.set(x, y, z);
+            streak.rotation.y = ry + Math.PI / 2;
+            streak.renderOrder = 4;
+            rig.add(streak);
+        });
+
+        // Warm internal glow radiating from the orange juice into the purple glass
+        const juiceGlow = new THREE.PointLight(0xff7a00, 2.4, 5.5);
+        juiceGlow.position.set(0, -0.15, 0);
+        rig.add(juiceGlow);
+
+        // --- 2. Vibrant orange sloshing liquid with warm orange-to-gold gradient ---
+        const N = 16, W = halfIn * 2 - 0.06, level = 0.22;
+        const floorY = -S / 2 + B + 0.03;
+        const juiceGeo = new THREE.BoxGeometry(W, 1, W, N, 6, N);
         const jp = juiceGeo.attributes.position;
         const top = [];
-        for (let i = 0; i < jp.count; i++) if (jp.getY(i) > 0) top.push(i);
+        const colors = new Float32Array(jp.count * 3);
+        const cBot = new THREE.Color(0xe84d00);
+        const cMid = new THREE.Color(0xff840a);
+        const cTop = new THREE.Color(0xffce3d);
+        const cTmp = new THREE.Color();
+        for (let i = 0; i < jp.count; i++) {
+            const yNorm = jp.getY(i) + 0.5; // 0..1 before translate
+            if (jp.getY(i) > 0.49) top.push(i);
+            if (yNorm < 0.55) cTmp.copy(cBot).lerp(cMid, yNorm / 0.55);
+            else cTmp.copy(cMid).lerp(cTop, (yNorm - 0.55) / 0.45);
+            colors[i * 3] = cTmp.r;
+            colors[i * 3 + 1] = cTmp.g;
+            colors[i * 3 + 2] = cTmp.b;
+        }
+        juiceGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
         juiceGeo.translate(0, 0.5, 0);
-        const juice = new THREE.Mesh(juiceGeo, new THREE.MeshStandardMaterial({ color: 0xff9f1c, emissive: 0x5a2200, roughness: 0.55, flatShading: true }));
-        juice.position.y = -S / 2 + 0.06;
+
+        const juice = new THREE.Mesh(
+            juiceGeo,
+            new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                emissive: 0x8f2e00,
+                emissiveIntensity: 0.45,
+                roughness: 0.22,
+                metalness: 0.04,
+                flatShading: true,
+            })
+        );
+        juice.position.y = floorY;
+        juice.renderOrder = 1;
         rig.add(juice);
-        const floorY = -S / 2 + 0.06;
 
-        // the straw
-        const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0x4a2a00, flatShading: true }));
-        straw.position.set(0.35, 0.55, -0.2);
-        straw.rotation.set(0.25, 0, -0.42);
-        rig.add(straw);
+        // --- 3. Detailed striped bendy accordion straw ---
+        const strawCanvas = document.createElement('canvas');
+        strawCanvas.width = 64;
+        strawCanvas.height = 64;
+        const sctx = strawCanvas.getContext('2d');
+        sctx.fillStyle = '#ff981a';
+        sctx.fillRect(0, 0, 64, 64);
+        // Vertical citrus stripes & crisp specular highlight lines
+        const stripes = [
+            [0, 10, '#ffd45c'],
+            [10, 4, '#fff2b2'],
+            [20, 12, '#e66700'],
+            [36, 10, '#ffd45c'],
+            [46, 3, '#fff6cc'],
+            [54, 10, '#d95b00'],
+        ];
+        stripes.forEach(([x, w, col]) => {
+            sctx.fillStyle = col;
+            sctx.fillRect(x, 0, w, 64);
+        });
+        const strawTex = new THREE.CanvasTexture(strawCanvas);
+        strawTex.wrapS = THREE.RepeatWrapping;
+        strawTex.wrapT = THREE.RepeatWrapping;
+        strawTex.colorSpace = THREE.SRGBColorSpace;
 
-        // bubbles rising through the juice
+        const strawMat = new THREE.MeshStandardMaterial({
+            map: strawTex,
+            emissive: 0x5c2400,
+            emissiveIntensity: 0.35,
+            roughness: 0.25,
+            metalness: 0.06,
+            side: THREE.DoubleSide,
+        });
+        const ribCreaseMat = new THREE.MeshStandardMaterial({
+            color: 0xd96400,
+            emissive: 0x451800,
+            emissiveIntensity: 0.35,
+            roughness: 0.35,
+        });
+        const strawBoreMat = new THREE.MeshBasicMaterial({ color: 0x3b1200, side: THREE.DoubleSide });
+        const strawLipMat = new THREE.MeshStandardMaterial({
+            color: 0xffd260,
+            emissive: 0x5c2400,
+            emissiveIntensity: 0.4,
+            roughness: 0.2,
+        });
+
+        const strawGroup = new THREE.Group();
+        const R = 0.115;
+
+        // Compute exact tilt so the straw rests cleanly against the inner right glass rim
+        const p0x = -0.52, p0y = floorY + 0.08, p0z = -0.10;
+        const rimAxisX = halfIn - R / Math.cos(0.585) - 0.005; // outer straw wall kisses x = +halfIn
+        const rimY = S / 2 + 0.035;
+        const dx = rimAxisX - p0x;
+        const dy = rimY - p0y;
+        const tiltZ = -Math.atan2(dx, dy);
+        const distToRim = Math.hypot(dx, dy);
+        const lowerLen = distToRim + 0.22;
+
+        // Lower straight tube extending from the bottom-left inside the juice, resting on the right rim
+        const lowerTube = new THREE.Mesh(new THREE.CylinderGeometry(R, R, lowerLen, 16, 1, true), strawMat);
+        lowerTube.position.y = lowerLen / 2;
+        lowerTube.renderOrder = 2;
+        strawGroup.add(lowerTube);
+
+        // Subtle inner shadow tube near the bottom opening
+        const lowerBore = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.78, R * 0.78, 0.35, 12, 1, true), strawBoreMat);
+        lowerBore.position.y = 0.18;
+        strawGroup.add(lowerBore);
+
+        // Articulated 6-pleat accordion flex joint curving outward past the rim
+        const bendPivot = new THREE.Group();
+        bendPivot.position.y = lowerLen;
+        strawGroup.add(bendPivot);
+
+        const pleats = 6;
+        const bendAngle = -0.74; // curves smoothly outward over the rim
+        const bendRadius = 0.42;
+        let lastAnchor = bendPivot;
+
+        // Build pleated bellows segments step-by-step along the curve
+        for (let k = 0; k < pleats; k++) {
+            const seg = new THREE.Group();
+            const stepAng = bendAngle / pleats;
+            const stepLen = (Math.abs(bendAngle) * bendRadius) / pleats;
+
+            // Upper & lower bevel cones forming one crisp accordion ridge
+            const ridgeHi = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.24, R * 0.94, stepLen * 0.5, 16), strawMat);
+            ridgeHi.position.y = stepLen * 0.25;
+            seg.add(ridgeHi);
+
+            const ridgeLo = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.94, R * 1.24, stepLen * 0.5, 16), ribCreaseMat);
+            ridgeLo.position.y = stepLen * 0.75;
+            seg.add(ridgeLo);
+
+            const next = new THREE.Group();
+            next.position.y = stepLen;
+            next.rotation.z = stepAng;
+            seg.add(next);
+            lastAnchor.add(seg);
+            lastAnchor = next;
+        }
+
+        // Upper angled mouthpiece tube with hollow rimmed tip
+        const upperLen = 0.95;
+        const upperTube = new THREE.Mesh(new THREE.CylinderGeometry(R, R, upperLen, 16, 1, true), strawMat);
+        upperTube.position.y = upperLen / 2;
+        upperTube.renderOrder = 4;
+        lastAnchor.add(upperTube);
+
+        const upperBore = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.78, R * 0.78, upperLen * 0.5, 12, 1, true), strawBoreMat);
+        upperBore.position.y = upperLen * 0.75;
+        lastAnchor.add(upperBore);
+
+        const tipRim = new THREE.Mesh(new THREE.TorusGeometry(R * 0.9, R * 0.14, 8, 16), strawLipMat);
+        tipRim.rotation.x = Math.PI / 2;
+        tipRim.position.y = upperLen;
+        tipRim.renderOrder = 4;
+        lastAnchor.add(tipRim);
+
+        // Anchor straw so it rests on the inner rim of the glass wall
+        strawGroup.position.set(p0x, p0y, p0z);
+        strawGroup.rotation.set(0, 0, tiltZ);
+        rig.add(strawGroup);
+
+        // --- 4. Bubbles rising through the orange juice ---
         const bubbles = [];
-        for (let k = 0; k < 10; k++) {
-            const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshBasicMaterial({ color: 0xffe0a8 }));
-            b.userData = { x: (Math.sin(k * 7.1) * 0.5) * W * 0.8, z: (Math.cos(k * 3.7) * 0.5) * W * 0.8, o: k / 10 };
+        for (let k = 0; k < 12; k++) {
+            const sz = 0.055 + (k % 3) * 0.025;
+            const b = new THREE.Mesh(
+                new THREE.OctahedronGeometry(sz, 0),
+                new THREE.MeshBasicMaterial({ color: k % 2 ? 0xffe8a3 : 0xffbe4d })
+            );
+            b.userData = {
+                x: Math.sin(k * 7.1) * W * 0.36,
+                z: Math.cos(k * 3.7) * W * 0.36,
+                o: k / 12,
+                spd: 0.22 + (k % 4) * 0.04,
+            };
+            b.renderOrder = 2;
             rig.add(b);
             bubbles.push(b);
         }
 
-        const grid = new THREE.GridHelper(40, 40, 0x6b3fb0, 0x2a1d44);
-        grid.position.y = -S / 2 - 0.02;
+        const grid = new THREE.GridHelper(40, 40, 0x7a42cc, 0x2c1a4d);
+        grid.position.y = -S / 2 - 0.03;
         scene.add(grid);
 
         return {
@@ -761,18 +1030,22 @@ const SCENES_3D = {
             update(t) {
                 for (const i of top) {
                     const x = jp.getX(i), z = jp.getZ(i);
-                    jp.setY(i, 1 + level + Math.sin(x * 2.2 + t * 2.1) * 0.12 + Math.cos(z * 2.6 - t * 1.7) * 0.09 + Math.sin(t * 0.9) * x * 0.08);
+                    jp.setY(i, 1 + level + Math.sin(x * 2.2 + t * 2.1) * 0.13 + Math.cos(z * 2.6 - t * 1.7) * 0.10 + Math.sin(t * 0.9) * x * 0.08);
                 }
                 jp.needsUpdate = true;
                 juiceGeo.computeVertexNormals();
                 bubbles.forEach((b) => {
-                    const ph = (t * 0.25 + b.userData.o) % 1;
-                    b.position.set(b.userData.x, floorY + ph * (1 + level) * 0.95, b.userData.z);
+                    const ph = (t * b.userData.spd + b.userData.o) % 1;
+                    b.position.set(
+                        b.userData.x + Math.sin(t * 2.2 + b.userData.o * 12) * 0.05,
+                        floorY + 0.06 + ph * (1 + level) * 0.92,
+                        b.userData.z
+                    );
                 });
                 rig.rotation.y = t * 0.35 + pointer.x * 0.8;
                 rig.position.y = Math.sin(t * 0.8) * 0.08;
-                camera.position.set(0, 2.6 - pointer.y * 1.2, 8.2);
-                camera.lookAt(0, 0, 0);
+                camera.position.set(0, 2.55 - pointer.y * 1.2, 8.2);
+                camera.lookAt(0, 0.15, 0);
             },
         };
     },
