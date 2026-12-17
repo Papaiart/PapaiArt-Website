@@ -482,6 +482,14 @@ body.pa-dark::before {
 .pa-demos { margin-top: 0; }
 .pa-window__game { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: calc(100vh - 140px); border: 0; background: #000; }
 .prod-showcase .pa-window.is-playing { transform: none; }
+/* touch screens: the player shows its touch controller, under the picture upright and beside it on its side. The
+   frame keeps to what the sticky nav (66px), the window's bar and the palette bar at the bottom leave of the screen. */
+@media (pointer: coarse) and (orientation: portrait) {
+    .pa-window__game { aspect-ratio: 9 / 16; max-height: calc(100svh - 160px); }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+    .pa-window__game { aspect-ratio: auto; height: calc(100svh - 160px); min-height: 180px; max-height: none; }
+}
 .pa-video.is-playing { outline: 3px solid var(--p, #fff); outline-offset: 4px; }
 .pa-window__close { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0;
     background: transparent; border: 2px solid var(--cb-border-hi, rgba(255, 255, 255, .35)); color: var(--cb-ink, #fff); cursor: pointer; }

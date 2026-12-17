@@ -42,6 +42,7 @@ if (gameScreen) {
         }
         gameScreen.querySelector('.pa-window__close')?.remove();
         gameScreen.classList.remove('is-playing');
+        document.dispatchEvent(new Event('pa:game-stop'));
         document.querySelectorAll('.pa-video.is-playing').forEach((c) => c.classList.remove('is-playing'));
     };
     const addCloseButton = () => {
@@ -67,6 +68,7 @@ if (gameScreen) {
                 f.allowFullscreen = true;
                 if (picture && picture.isConnected) picture.replaceWith(f); else gameScreen.appendChild(f);
                 gameScreen.classList.add('is-playing');
+                document.dispatchEvent(new Event('pa:game-start')); // the hero animation rests meanwhile
                 addCloseButton();
             }
             const src = new URL(el.dataset.play, location.href).href;
@@ -84,6 +86,48 @@ if (gameScreen) {
         });
     });
 }
+
+// ---------- the game player's look ----------
+// The JUICE BASIC player in the game frame calls pjTheme with its document as it starts: its touch controller then
+// takes the site's look (square keys, hard shadows, mono capitals) and the palette's accent, and follows the palette
+// bar when it changes.
+const themedGames = new Set();
+const GAME_PAD_GRID = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 0h64v1H0zM0 0v64h1V0z' fill='rgba(255,255,255,0.035)'/%3E%3Cpath d='M31 28h2v8h-2zM28 31h8v2h-8z' fill='rgba(255,255,255,0.11)'/%3E%3C/svg%3E\") 0 0 / 64px 64px";
+const paintGame = (doc) => {
+    if (!doc.defaultView) { themedGames.delete(doc); return; } // its frame is gone
+    const cs = getComputedStyle(document.body);
+    const get = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+    const bg = get('--cb-bg', '#050506'), ink = get('--cb-ink', '#f4f4ec'), line = get('--cb-border-hi', '#f4f4ec');
+    const dim = get('--cb-border', '#2c2c33'), surface = get('--cb-surface', '#0e0e12');
+    // the palette's accent; NATIVE: the product's own colour
+    const native = document.documentElement.dataset.cbPalette === 'native';
+    const accent = native ? get('--p', '#d4ff00') : get('--cb-accent', '#d4ff00');
+    const accentInk = native ? get('--p-ink', '#050506') : get('--cb-accent-ink', '#050506');
+    let style = doc.getElementById('pa-theme');
+    if (!style) {
+        style = doc.createElement('style');
+        style.id = 'pa-theme';
+        doc.head.appendChild(style);
+        const fonts = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+        if (fonts) {
+            const link = doc.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = fonts.href;
+            doc.head.appendChild(link);
+        }
+    }
+    style.textContent = `:root {
+        --pj-bg: ${bg}; --pj-pad-bg: ${GAME_PAD_GRID}, ${bg};
+        --pj-ink: ${ink}; --pj-key: ${surface}; --pj-line: ${line}; --pj-faint: ${bg}; --pj-cross: ${dim};
+        --pj-accent: ${accent}; --pj-accent-fill: ${accent}; --pj-accent-ink: ${accentInk};
+        --pj-radius: 0; --pj-pill: 0; --pj-round: 0;
+        --pj-shadow: 4px 4px 0 ${dim}; --pj-shadow-on: 1px 1px 0 ${line}; --pj-shift-on: 3px;
+        --pj-font: 700 13px/1 ${get('--cb-mono', 'monospace')}; --pj-case: uppercase; --pj-tracking: .1em;
+    }`;
+};
+window.pjTheme = (doc) => { themedGames.add(doc); paintGame(doc); };
+new MutationObserver(() => themedGames.forEach(paintGame))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-cb-palette'] });
 
 // ---------- lightbox ----------
 const zoomables = [...document.querySelectorAll('[data-zoom]')];

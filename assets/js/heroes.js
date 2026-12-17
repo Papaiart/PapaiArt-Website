@@ -50,8 +50,9 @@ const smooth = (a, b, x) => {
 };
 
 function loop(frame) {
-    // Runs `frame(t, dt)` only while the hero is on screen and the tab is visible.
-    let visible = true, raf = 0, last = performance.now(), t = 0;
+    // Runs `frame(t, dt)` only while the hero is on screen, the tab is visible and no game is playing on the page
+    // (a game needs all of a phone's processor and graphics).
+    let visible = true, playing = false, raf = 0, last = performance.now(), t = 0;
     const tick = (now) => {
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
@@ -59,11 +60,13 @@ function loop(frame) {
         frame(t, dt);
         raf = requestAnimationFrame(tick);
     };
-    const start = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const start = () => { if (!raf && visible && !playing && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     if (reduced) { frame(6, 0); return; }
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    document.addEventListener('pa:game-start', () => { playing = true; stop(); });
+    document.addEventListener('pa:game-stop', () => { playing = false; start(); });
     start();
 }
 
